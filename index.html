@@ -1,24 +1,56 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Trend Store</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b0b10"><title>Trend Store</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#111}
-header{background:#1d2b64;color:#fff;padding:12px 14px;position:sticky;top:0}
-main{padding:10px;max-width:900px;margin:auto}
-input,select,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid #bbb;margin:4px 0;width:100%;box-sizing:border-box}
-button{background:#1d2b64;color:#fff;border:0}
-.row{background:#fff;border-radius:10px;padding:10px;margin:8px 0;box-shadow:0 1px 2px #0002}
-.s{font-weight:700}.posted{color:#0a7d2c}.skipped{color:#a66a00}.failed{color:#c0172b}
-small{color:#555}.err{color:#c0172b}
+:root{--bg:#0b0b10;--card:#14141c;--line:#262633;--tx:#ece8df;--mut:#8d8a99;--gold:#d6b370;--gold2:#a8864a;--ok:#5fcf9a;--warn:#e8b45a;--bad:#ef6f7f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font-family:"Segoe UI","SF Pro Text","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;line-height:1.55;
+ background:radial-gradient(900px 420px at 80% -120px,#2a2140 0,transparent 70%),radial-gradient(700px 360px at -10% 0,#1d2a3a 0,transparent 65%),var(--bg);min-height:100vh}
+header{padding:calc(env(safe-area-inset-top) + 22px) 20px 14px;text-align:center}
+.brand{font-family:Georgia,"Times New Roman",serif;letter-spacing:.38em;font-size:20px;color:var(--gold);text-transform:uppercase;padding-inline-start:.38em}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+.line{height:1px;margin:14px auto 0;width:84px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+main{padding:6px 14px 40px;max-width:760px;margin:auto}
+.login{margin:12vh auto 0;max-width:340px;background:linear-gradient(180deg,#171722,#12121a);border:1px solid var(--line);border-radius:20px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px #0008}
+.login p{margin:0 0 14px;color:var(--mut)}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--tx);background:#0f0f16;border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;transition:border .2s}
+input:focus,select:focus{border-color:var(--gold2)}
+button{width:100%;margin-top:12px;font:inherit;font-weight:600;font-size:16px;color:#1a1306;background:linear-gradient(135deg,#ecd29a,var(--gold) 55%,var(--gold2));border:0;border-radius:12px;padding:13px;cursor:pointer;box-shadow:0 6px 18px #d6b37033}
+.err{color:var(--bad);min-height:1.4em;margin:10px 0 0;font-size:14px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
+.filters select{padding:11px 12px;font-size:14px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:16px 52%,21px 52%;background-size:5px 5px;background-repeat:no-repeat;padding-inline-start:34px}
+.stats{display:flex;gap:8px;margin:0 0 6px}
+.chip{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.chip b{display:block;font-size:22px;font-family:Georgia,serif;font-weight:600}
+.chip span{font-size:12px;color:var(--mut)}
+.chip.posted b{color:var(--ok)}.chip.skipped b{color:var(--warn)}.chip.failed b{color:var(--bad)}
+.day{margin:20px 4px 8px;font-size:13px;color:var(--gold);letter-spacing:.08em}
+.card{position:relative;background:linear-gradient(180deg,#171722,#12121a);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin:9px 0;overflow:hidden}
+.card:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--c,var(--line))}
+.card.posted{--c:var(--ok)}.card.skipped{--c:var(--warn)}.card.failed{--c:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font-size:12px;font-weight:600;padding:3px 11px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.time{font-size:12px;color:var(--mut);direction:ltr}
+.route{margin:10px 0 2px;font-size:16px;font-weight:600}
+.route i{font-style:normal;color:var(--gold);margin:0 6px}
+.route em{font-style:normal;color:var(--mut);font-weight:400}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:14px}
+.code{font-family:Georgia,serif;color:var(--gold);letter-spacing:.04em;font-weight:600}
+.price{font-weight:600}
+.note{margin-top:7px;font-size:12.5px;color:var(--mut)}
+.card a{color:var(--gold);font-size:13px;text-decoration:none;display:inline-block;margin-top:7px;border-bottom:1px solid var(--gold2)}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
 </style></head><body>
-<header>Trend Store · سجل البوستات</header><main>
-<div id="login"><p>اكتب الباسورد:</p><input id="pw" type="password" autocomplete="current-password"><button id="go">فتح</button><p class="err" id="err"></p></div>
+<header><div class="brand">Trend Store</div><div class="sub">سجل البوستات</div><div class="line"></div></header>
+<main>
+<div class="login" id="login"><p>اكتب الباسورد عشان تفتح السجل</p>
+<input id="pw" type="password" autocomplete="current-password" placeholder="الباسورد"><button id="go">فتح</button><p class="err" id="err"></p></div>
 <div id="app" hidden>
-<select id="month"></select><select id="src"><option value="">كل المصادر</option></select>
-<select id="dst"><option value="">كل الجروبات الهدف</option></select>
-<select id="st"><option value="">كل الحالات</option><option value="posted">اتجدول</option><option value="skipped">اتخطى</option><option value="failed">فشل</option></select>
-<div id="sum"></div><div id="list"></div></div></main>
+<div class="filters"><select id="month"></select><select id="st"><option value="">كل الحالات</option><option value="posted">اتجدول</option><option value="skipped">اتخطى</option><option value="failed">فشل</option></select>
+<select id="src"><option value="">كل المصادر</option></select><select id="dst"><option value="">كل الجروبات الهدف</option></select></div>
+<div id="sum" class="stats"></div><div id="list"></div></div></main>
 <script>
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function dec(blob,pw){
@@ -37,11 +69,18 @@ function render(){
   const f=e=>(!$("src").value||e.src===$("src").value)&&(!$("dst").value||e.dst===$("dst").value)&&(!$("st").value||e.status===$("st").value);
   const rows=ev.filter(f).slice().reverse();
   const n=k=>rows.filter(e=>e.status===k).length;
-  $("sum").innerHTML=`<p>${rows.length} حدث · اتجدول ${n("posted")} · اتخطى ${n("skipped")} · فشل ${n("failed")}</p>`;
-  $("list").innerHTML=rows.map(e=>`<div class="row"><span class="s ${esc(e.status)}">${L[e.status]||esc(e.status)}</span> · <small dir="ltr">${esc((e.t||"").replace("T"," "))}</small><br>
-  ${esc(e.src)} ← ${esc(e.dst)||"—"}<br>${e.code?"كود "+esc(e.code)+" · ":""}${e.price!=null?esc(e.price)+" ج":""}
-  ${e.at?`<br><small>موعد الجدولة: ${esc(e.at.replace("T"," ").slice(0,16))}</small>`:""}
-  ${e.reason?`<br><small>${esc(e.reason)}</small>`:""}${/^https:\/\/t\.me\//.test(e.link)?`<br><a href="${esc(e.link)}">فتح البوست</a>`:""}</div>`).join("")||"<p>مفيش حاجة.</p>";
+  $("sum").innerHTML=`<div class="chip posted"><b>${n("posted")}</b><span>اتجدول</span></div><div class="chip skipped"><b>${n("skipped")}</b><span>اتخطى</span></div><div class="chip failed"><b>${n("failed")}</b><span>فشل</span></div>`;
+  let day="",html="";
+  for(const e of rows){
+    const d=(e.t||"").slice(0,10);
+    if(d!==day){day=d;html+=`<div class="day" dir="ltr" style="text-align:start">${esc(d)}</div>`}
+    html+=`<div class="card ${esc(e.status)}"><div class="top"><span class="pill">${L[e.status]||esc(e.status)}</span><span class="time">${esc((e.t||"").slice(11,16))}</span></div>
+    <div class="route">${esc(e.src)}<i>←</i>${e.dst?esc(e.dst):"<em>بدون جروب</em>"}</div>
+    ${(e.code||e.price!=null)?`<div class="meta">${e.code?`<span class="code">${esc(e.code)}</span>`:""}${e.price!=null?`<span class="price">${esc(e.price)} ج</span>`:""}</div>`:""}
+    ${e.at?`<div class="note">موعد الجدولة: <span dir="ltr">${esc(e.at.replace("T"," ").slice(0,16))}</span></div>`:""}
+    ${e.reason?`<div class="note">${esc(e.reason)}</div>`:""}${/^https:\/\/t\.me\//.test(e.link)?`<a href="${esc(e.link)}" rel="noopener">فتح البوست</a>`:""}</div>`;
+  }
+  $("list").innerHTML=html||'<div class="empty">مفيش حاجة هنا.</div>';
 }
 async function loadMonth(m){
   const r=await fetch(`data/log-${m}.enc?`+Date.now());ev=await dec(await r.json(),PW);
