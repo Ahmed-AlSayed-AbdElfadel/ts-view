@@ -130,6 +130,7 @@ async function putFile(p,obj,sha,msg){return gh(`contents/${p}`,{method:"PUT",bo
 
 /* ---------------- Cairo time helpers ---------------- */
 const cairo=(d=new Date())=>d.toLocaleString("sv-SE",{timeZone:"Africa/Cairo"}).replace(" ","T").slice(0,19);
+const utcD=a=>new Date(/([+-]\d\d:\d\d|Z)$/.test(a)?a:a+"Z");
 const plusH=h=>cairo(new Date(Date.now()+h*3600e3));
 const tomorrow9=()=>{const t=cairo(new Date(Date.now()+24*3600e3)).slice(0,10);return t+"T09:00:00"};
 const pausedNow=p=>p&&p.until&&(!p.from||p.from<=cairo())&&cairo()<p.until;
@@ -309,13 +310,13 @@ function render(){
   $("sum").innerHTML=`<div class="chip posted"><b>${n("posted")}</b><span>اتجدول</span></div><div class="chip skipped"><b>${n("skipped")}</b><span>اتخطى</span></div><div class="chip failed"><b>${n("failed")+n("cancelled")}</b><span>فشل / اتلغى</span></div>`;
   let day="",html="";
   for(const e of rows){
-    const d=(e.t||"").slice(0,10);
+    const d=e.t?cairo(utcD(e.t)).slice(0,10):"";
     if(d!==day){day=d;html+=`<div class="day" dir="ltr" style="text-align:start">${esc(d)}</div>`}
     const can=e.status==="posted"&&e.m!=null&&e.s!=null&&e.d!=null&&e.at&&new Date(e.at.length>19?e.at:e.at+"+02:00")>new Date();
-    html+=`<div class="card ${esc(e.status)}"><div class="top"><span class="pill">${L[e.status]||esc(e.status)}</span><span class="time">${esc((e.t||"").slice(11,16))}</span></div>
+    html+=`<div class="card ${esc(e.status)}"><div class="top"><span class="pill">${L[e.status]||esc(e.status)}</span><span class="time">${esc(e.t?cairo(utcD(e.t)).slice(11,16):"")}</span></div>
     <div class="route">${esc(e.src)}<i>←</i>${e.dst?esc(e.dst):"<em>بدون جروب</em>"}</div>
     ${(e.code||e.price!=null)?`<div class="meta">${e.code?`<span class="code">${esc(e.code)}</span>`:""}${e.price!=null?`<span class="price">${esc(e.price)} ج</span>`:""}</div>`:""}
-    ${e.at?`<div class="note">موعد الجدولة: <span dir="ltr">${esc(e.at.replace("T"," ").slice(0,16))}</span></div>`:""}
+    ${e.at?`<div class="note">موعد الجدولة: <span dir="ltr">${esc(cairo(utcD(e.at)).replace("T"," ").slice(0,16))}</span></div>`:""}
     ${e.reason?`<div class="note">${esc(e.reason)}</div>`:""}${/^https:\/\/t\.me\//.test(e.link)?`<a href="${esc(e.link)}" rel="noopener">فتح البوست</a>`:""}
     ${can?`<div class="cancel"><button class="sm bad" data-act="cancel" data-s="${e.s}" data-d="${e.d}" data-m="${e.m}">إلغاء البوست</button></div>`:""}</div>`;
   }
