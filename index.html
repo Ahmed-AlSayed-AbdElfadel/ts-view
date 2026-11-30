@@ -116,8 +116,8 @@ const u8=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const un8=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,"")),c=>c.charCodeAt(0)));
 async function gh(path,opt={}){
   if(!S.repo||!S.token)throw new Error("اتصل بالـ GitHub الأول (تبويب الاتصال).");
-  const r=await fetch(`https://api.github.com/repos/${S.repo}/${path}`,{...opt,headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}});
-  if(!r.ok){const t=await r.text();const e=new Error("GitHub "+r.status+": "+t.slice(0,160));e.status=r.status;throw e}
+  let r;try{r=await fetch(`https://api.github.com/repos/${S.repo}/${path}`,{...opt,headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}})}catch(_){const e=new Error("مقدرتش أوصل لـ GitHub (النت ضعيف أو فاصل). مفيش حاجة ضاعت.");e.net=true;throw e}
+  if(!r.ok){const t=await r.text();const e=new Error(r.status===401||r.status===403?"التوكن مش مقبول أو انتهى. اعمل اتصال تاني من تبويب الاتصال.":"GitHub "+r.status+": "+t.slice(0,160));e.status=r.status;throw e}
   return r.status===204?null:r.json();
 }
 async function getFile(p){const j=await gh(`contents/${p}?ref=main&t=${Date.now()}`);return {data:JSON.parse(un8(j.content)),sha:j.sha}}
@@ -315,6 +315,7 @@ function render(){
   }
   $("list").innerHTML=html||'<div class="empty">مفيش حاجة هنا.</div>';
 }
+function tryCfg(){loadCfg().then(rerender).catch(e=>{const d=document.createElement("div");d.className="msg er";d.textContent=e.message+" ";const b=document.createElement("button");b.className="sm";b.textContent="جرّب تاني";b.onclick=()=>{d.remove();tryCfg()};d.appendChild(b);$("msgs").prepend(d)})}
 async function loadMonth(m){
   const r=await fetch(`data/log-${m}.enc?`+Date.now());ev=await dec(await r.json(),PW);
   fill($("src"),[...new Set(ev.map(e=>e.src))],'<option value="">كل المصادر</option>');
@@ -328,7 +329,7 @@ $("go").onclick=async()=>{
     try{GROUPS=await dec(await (await fetch("data/groups.enc?"+Date.now())).json(),PW)}catch(e){GROUPS=[]}
     fill($("month"),ms,"");$("month").value=ms[0];await loadMonth(ms[0]);
     $("login").hidden=true;$("app").hidden=false;
-    if(S.repo&&S.token)loadCfg().then(rerender).catch(e=>say(e.message,"er"));else rerender();
+    rerender();if(S.repo&&S.token)tryCfg();
   }catch(e){$("err").textContent="الباسورد غلط أو الملف مش متاح."}
 };
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
