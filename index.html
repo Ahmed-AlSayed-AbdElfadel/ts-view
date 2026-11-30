@@ -192,7 +192,7 @@ function renderSettings(){
   $("p-settings").innerHTML=sections(["config"],SF,true,null);
 }
 function renderConn(){
-  $("p-conn").innerHTML=`<details open><summary>الاتصال بالسيرفر</summary><div class="in"><label class="f">اسم الريبو الخاص (owner/name)</label><input id="crepo" value="${esc(S.repo)}" dir="ltr">
+  $("p-conn").innerHTML=`<details open><summary>الاتصال بالسيرفر</summary><div class="in"><label class="f">اسم الريبو الخاص (owner/name)</label><input id="crepo" value="${esc(S.repo||"Ahmed-AlSayed-AbdElfadel/trendstore-server")}" dir="ltr">
   <label class="f">التوكن (محفوظ في المتصفح ده بس)</label><input id="ctok" type="password" dir="ltr" placeholder="${S.token?"محفوظ":"الصق التوكن"}">
   <div class="tg"><span>افتكره على الجهاز ده</span><input type="checkbox" id="cmem" ${localStorage.ts_token?"checked":""}></div>
   <div class="btns"><button class="sm gold" data-act="connect">اتصال</button><button class="sm bad" data-act="forget">مسح التوكن</button></div></div></details>
