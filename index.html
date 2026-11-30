@@ -42,15 +42,54 @@ button{width:100%;margin-top:12px;font:inherit;font-weight:600;font-size:16px;co
 .note{margin-top:7px;font-size:12.5px;color:var(--mut)}
 .card a{color:var(--gold);font-size:13px;text-decoration:none;display:inline-block;margin-top:7px;border-bottom:1px solid var(--gold2)}
 .empty{text-align:center;color:var(--mut);padding:40px 0}
+
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:8px 14px;background:linear-gradient(180deg,#0b0b10ee,#0b0b10cc);backdrop-filter:blur(8px);max-width:760px;margin:auto}
+nav button{margin:0;padding:10px 4px;font-size:14px;background:#14141c;color:var(--mut);border:1px solid var(--line);box-shadow:none}
+nav button.on{color:#1a1306;background:linear-gradient(135deg,#ecd29a,var(--gold) 55%,var(--gold2));border:0}
+.panel{display:none}.panel.on{display:block}
+details{background:linear-gradient(180deg,#171722,#12121a);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+details>summary{list-style:none;padding:14px;font-weight:600;font-size:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details .in{padding:0 14px 14px}
+details details{background:#0f0f16;border-radius:12px}
+.badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.badge.off{color:var(--bad);border-color:#ef6f7f55}.badge.pz{color:var(--warn);border-color:#e8b45a55}
+h4{margin:16px 0 6px;color:var(--gold);font-size:13px;letter-spacing:.06em;font-weight:600}
+label.f{display:block;margin:9px 0 3px;font-size:13px;color:var(--mut)}
+label.f small{display:block;color:#6d6a78;font-size:11.5px}
+textarea{width:100%;font:inherit;font-size:15px;color:var(--tx);background:#0f0f16;border:1px solid var(--line);border-radius:12px;padding:11px;min-height:110px;outline:none}
+.tg{display:flex;justify-content:space-between;align-items:center;margin:9px 0;font-size:14px}
+.tg input{width:auto;transform:scale(1.4)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btns button,.sm{width:auto;margin:0;padding:8px 12px;font-size:13px;background:#1c1c28;color:var(--tx);border:1px solid var(--line);box-shadow:none;font-weight:500}
+.sm.bad{color:var(--bad);border-color:#ef6f7f55}.sm.gold{background:linear-gradient(135deg,#ecd29a,var(--gold) 55%,var(--gold2));color:#1a1306;border:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:9;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:#14141cf2;border-top:1px solid var(--gold2);display:none;gap:8px}
+.bar.on{display:flex}.bar button{margin:0}
+.msg{margin:10px 0;padding:11px 13px;border-radius:12px;background:#14141c;border:1px solid var(--line);font-size:14px}
+.msg.ok{border-color:#5fcf9a66}.msg.er{border-color:#ef6f7f88;color:var(--bad)}
+.tier{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:5px 0}
+.cancel{margin-top:8px}
+.row2>div{min-width:0}input[type=datetime-local]{min-width:0;font-size:13px;padding:10px 8px}
+.pzn{font-size:12px;color:var(--warn);margin-top:4px}
 </style></head><body>
-<header><div class="brand">Trend Store</div><div class="sub">سجل البوستات</div><div class="line"></div></header>
-<main>
-<div class="login" id="login"><p>اكتب الباسورد عشان تفتح السجل</p>
+<header><div class="brand">Trend Store</div><div class="sub">لوحة التحكم</div><div class="line"></div></header>
+<div class="login" id="login"><p>اكتب الباسورد عشان تفتح اللوحة</p>
 <input id="pw" type="password" autocomplete="current-password" placeholder="الباسورد"><button id="go">فتح</button><p class="err" id="err"></p></div>
 <div id="app" hidden>
-<div class="filters"><select id="month"></select><select id="st"><option value="">كل الحالات</option><option value="posted">اتجدول</option><option value="skipped">اتخطى</option><option value="failed">فشل</option></select>
+<nav id="nav"><button data-t="log" class="on">السجل</button><button data-t="groups">الجروبات</button><button data-t="settings">الإعدادات</button><button data-t="conn">الاتصال</button></nav>
+<main>
+<div id="msgs"></div>
+<section class="panel on" id="p-log">
+<div class="filters"><select id="month"></select><select id="st"><option value="">كل الحالات</option><option value="posted">اتجدول</option><option value="skipped">اتخطى</option><option value="failed">فشل</option><option value="cancelled">اتلغى</option></select>
 <select id="src"><option value="">كل المصادر</option></select><select id="dst"><option value="">كل الجروبات الهدف</option></select></div>
-<div id="sum" class="stats"></div><div id="list"></div></div></main>
+<div id="sum" class="stats"></div><div id="list"></div></section>
+<section class="panel" id="p-groups"></section>
+<section class="panel" id="p-settings"></section>
+<section class="panel" id="p-conn"></section>
+</main>
+<div class="bar" id="bar"><button class="sm gold" id="save">حفظ التعديلات</button><button class="sm" id="discard">تجاهل</button></div>
+</div>
 <script>
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function dec(blob,pw){
@@ -61,24 +100,176 @@ async function dec(blob,pw){
 }
 window.dec=dec;
 const $=id=>document.getElementById(id);
-const L={posted:"اتجدول",skipped:"اتخطى",failed:"فشل"};
-let ev=[],PW="";
+const L={posted:"اتجدول",skipped:"اتخطى",failed:"فشل",cancelled:"اتلغى"};
+let ev=[],PW="",GROUPS=[];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function fill(sel,vals,first){const cur=sel.value;sel.innerHTML=first;vals.forEach(v=>sel.insertAdjacentHTML("beforeend",`<option>${esc(v)}</option>`));sel.value=cur}
+function say(t,k){const d=document.createElement("div");d.className="msg "+(k||"");d.textContent=t;$("msgs").prepend(d);setTimeout(()=>d.remove(),k==="er"?14000:9000)}
+
+/* ---------------- GitHub (private repo) ---------------- */
+const S={repo:localStorage.ts_repo||"",token:sessionStorage.ts_token||localStorage.ts_token||"",cfg:null,cfgSha:"",orig:"",dirty:false};
+const u8=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const un8=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+  if(!S.repo||!S.token)throw new Error("اتصل بالـ GitHub الأول (تبويب الاتصال).");
+  const r=await fetch(`https://api.github.com/repos/${S.repo}/${path}`,{...opt,headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}});
+  if(!r.ok){const t=await r.text();const e=new Error("GitHub "+r.status+": "+t.slice(0,160));e.status=r.status;throw e}
+  return r.status===204?null:r.json();
+}
+async function getFile(p){const j=await gh(`contents/${p}?ref=main&t=${Date.now()}`);return {data:JSON.parse(un8(j.content)),sha:j.sha}}
+async function putFile(p,obj,sha,msg){return gh(`contents/${p}`,{method:"PUT",body:JSON.stringify({message:msg,content:u8(JSON.stringify(obj,null,1)),sha,branch:"main"})})}
+
+/* ---------------- Cairo time helpers ---------------- */
+const cairo=(d=new Date())=>d.toLocaleString("sv-SE",{timeZone:"Africa/Cairo"}).replace(" ","T").slice(0,19);
+const plusH=h=>cairo(new Date(Date.now()+h*3600e3));
+const tomorrow9=()=>{const t=cairo(new Date(Date.now()+24*3600e3)).slice(0,10);return t+"T09:00:00"};
+const pausedNow=p=>p&&p.until&&(!p.from||p.from<=cairo())&&cairo()<p.until;
+
+/* ---------------- field schema (same names as the laptop app) ---------------- */
+const RF=[
+["الأساسي",[["enabled","شغّال","bool"],["product_type","نوع المنتج في الصور (شنطة / عباية...)","text"],["code_prefix","بادئة الكود","text"],["manual_review","مراجعة يدوية (مش شغّالة على السيرفر)","bool"]]],
+["الصور",[["is_vision_enabled","اقرأ الصور بالذكاء الاصطناعي","bool"],["vision_colors","اقرأ الألوان من الصور","bool"],["vision_material","اقرأ الخامة من الصور","bool"],["pull_videos","اسحب الفيديوهات","bool"],["max_media","أقصى عدد صور/فيديو للبوست","int"],["phone_mode","صورة فيها رقم تليفون","sel",{cover:"غطّي بصندوق ولوجو",drop:"احذف الصورة",keep:"سيبها زي ما هي"}],["media_wait","انتظار النص للصور (ثواني)","int"],["media_gap","الفاصل بين منتجين (ثواني)","int"],["reduce_ai_copy","نسخة أصغر للذكاء الاصطناعي","bool"],["butterfly","الفراشة بتبدأ بوست جديد","bool"],["no_colors","مقاسات بس: احذف سطر الألوان","bool"],["desc_words","أقصى كلمات للوصف من الصورة","int"]]],
+["الأسعار",[["price_tiers","شرائح الزيادة","tiers"],["round_step","التقريب لأقرب","int"],["max_price","أقصى سعر مورد (0 = مقفول)","int"]]],
+["النص والبرومبت",[["skip_words","كلمات تتخطى البوست","text"],["require_words","كلمات لازم تكون موجودة","text"],["strip_phrases","جمل تتحذف","text"],["remove_words","كلمات تتشال من البوست","text"],["strip_contacts","احذف التليفونات واللينكات","bool"],["custom_system_prompt","البرومبت بتاع الجروب (النص)","area"],["custom_vision_prompt","برومبت الصور","area"],["prompt_override","برومبت بديل","area"],["examples","أمثلة الأسلوب","area"]]],
+["الجدولة",[["reschedule_now","جدول الجروب من دلوقتي (تجاهل الطابور)","bool"],["auto_post_interval","فاصل النشر التلقائي","int"]]]];
+const TF=[["page_name","اسم الصفحة","text"],["code_prefix","بادئة الكود","text"],["round_step","التقريب","int"],["tiers","شرائح الزيادة","tiers"],["prompt","برومبت الصفحة","area"],["examples","أمثلة","area"]];
+const SF=[
+["التشغيل",[["run_hours","ساعات التشغيل (بتوقيت القاهرة، مفصولة بفاصلة، مثال 11,17,22)","text"],["max_run_minutes","أقصى مدة للتشغيل (دقايق)","int"],["catch_up_enabled","التقاط البوستات الفايتة","bool"],["catch_up_max_age_hours","أقدم بوست يتنشر تلقائي (ساعات)","int"]]],
+["موعد النشر",[["post_window_enabled","نافذة نشر محددة","bool"],["post_window_start","من الساعة","int"],["post_window_end","لحد الساعة","int"],["delay_between_targets","فاصل بين الجروبات (ثواني)","int"],["dispatch_immediately","جدول فورًا","bool"]]],
+["الزيادة على السعر",[["markup_enabled","مفعّلة","bool"],["markup_percent","نسبة %","int"],["markup_fixed","مبلغ ثابت","int"],["markup_round_step","تقريب","int"]]],
+["الذكاء الاصطناعي",[["text_model_name","موديل النص","text"],["vision_model_name","موديل الصور","text"],["system_prompt","البرومبت الرئيسي","area"]]],
+["أخرى",[["daily_report","تقرير يومي","bool"],["dedupe_enabled","منع التكرار","bool"],["send_by_reference","إرسال الصور بالإحالة","bool"],["cover_enabled","تغطية رقم المورد","bool"],["cover_number","الرقم اللي يتحط على الصور","text"]]]];
+
+const gp=(o,p)=>p.reduce((a,k)=>a==null?a:a[k],o);
+function sp(o,p,v){let a=o;for(let i=0;i<p.length-1;i++){if(a[p[i]]==null||typeof a[p[i]]!=="object")a[p[i]]={};a=a[p[i]]}a[p[p.length-1]]=v}
+const DEF={enabled:true,strip_contacts:true,is_vision_enabled:true,pull_videos:true,max_media:10,phone_mode:"cover",media_wait:600,media_gap:120,round_step:5,desc_words:3,max_price:0};
+const SDEF={run_hours:"11,17,22",max_run_minutes:"28",catch_up_enabled:"true",catch_up_max_age_hours:"48",post_window_enabled:"true",post_window_start:"12",post_window_end:"24",delay_between_targets:"2",dispatch_immediately:"true",markup_enabled:"false",daily_report:"true",dedupe_enabled:"false",send_by_reference:"true",cover_enabled:"true"};
+function fld(base,f,isCfg,defs){
+  const [k,lab,t,opt]=f,path=[...base,k].join("|");let v=gp(S.cfg,[...base,k]);
+  if(v===undefined)v=isCfg?(SDEF[k]??""):(defs?.[k]??DEF[k]??(t==="bool"?false:t==="tiers"?[]:""));
+  const L=`<label class="f">${esc(lab)}</label>`;
+  if(t==="bool"){const on=isCfg?String(v)==="true":!!v;return `<div class="tg"><span>${esc(lab)}</span><input type="checkbox" data-p="${esc(path)}" data-t="${isCfg?"sbool":"bool"}" ${on?"checked":""}></div>`}
+  if(t==="area")return L+`<textarea data-p="${esc(path)}" data-t="text">${esc(v)}</textarea>`;
+  if(t==="sel")return L+`<select data-p="${esc(path)}" data-t="text">${Object.entries(opt).map(([a,b])=>`<option value="${a}" ${v===a?"selected":""}>${esc(b)}</option>`).join("")}</select>`;
+  if(t==="tiers"){const rows=(Array.isArray(v)?v:[]).map((r,i)=>`<div class="tier"><input type="number" placeholder="لحد سعر" value="${esc(r.upto)}" data-p="${esc(path)}|${i}|upto" data-t="int"><input type="number" placeholder="زيادة" value="${esc(r.add)}" data-p="${esc(path)}|${i}|add" data-t="int"><button class="sm bad" data-act="deltier" data-p="${esc(path)}" data-i="${i}">×</button></div>`).join("");
+    return L+rows+`<button class="sm" data-act="addtier" data-p="${esc(path)}">+ شريحة</button>`}
+  return L+`<input ${t==="int"?'type="number" inputmode="decimal"':'type="text"'} data-p="${esc(path)}" data-t="${isCfg&&t==="int"?"sint":t}" value="${esc(v)}">`;
+}
+const sections=(base,groups,isCfg,defs)=>groups.map(([n,fs])=>`<h4>${esc(n)}</h4>`+fs.map(f=>fld(base,f,isCfg,defs)).join("")).join("");
+
+function pauseUI(base){
+  const p=gp(S.cfg,base);const on=pausedNow(p);const k=base.join("|");
+  return `<h4>إيقاف مؤقت</h4><div class="btns"><button class="sm" data-act="pz" data-p="${esc(k)}" data-h="1">ساعة</button><button class="sm" data-act="pz" data-p="${esc(k)}" data-h="3">3 ساعات</button><button class="sm" data-act="pz" data-p="${esc(k)}" data-h="tom">لحد بكرة 9ص</button><button class="sm bad" data-act="pz" data-p="${esc(k)}" data-h="clear">إلغاء الإيقاف</button></div>
+  <div class="row2"><div><label class="f">من (القاهرة)</label><input type="datetime-local" data-act="pzc" data-w="from" data-p="${esc(k)}" value="${esc((p?.from||"").slice(0,16))}"></div><div><label class="f">لحد (القاهرة)</label><input type="datetime-local" data-act="pzc" data-w="until" data-p="${esc(k)}" value="${esc((p?.until||"").slice(0,16))}"></div></div>
+  ${p&&p.until?`<div class="pzn">${on?"موقوف دلوقتي":"إيقاف مجدول"} لحد ${esc(p.until.replace("T"," ").slice(0,16))}</div>`:""}`;
+}
+const gname=id=>(GROUPS.find(g=>String(g.id)===String(id))||{}).name||String(id);
+function routeCard(id,r){
+  const base=["routes",id];const pz=pausedNow(r.pause);
+  const tg=(r.targets||[]).map(t=>{const tb=["routes",id,"target_cfg",String(t)];const nm=r.target_names?.[t]||gname(t);
+    const off=r.target_active_status?.[t]===false||pausedNow(r.target_pause?.[t]);
+    return `<details><summary><span>${esc((r.target_cfg?.[t]?.page_name)||nm)}</span>${off?'<span class="badge off">موقوف</span>':""}</summary><div class="in">
+    <div class="tg"><span>شغّال</span><input type="checkbox" data-t="tact" data-p="routes|${id}|target_active_status|${t}" ${r.target_active_status?.[t]===false?"":"checked"}></div>
+    <label class="f">الفاصل بين البوستات (ثواني)</label><input type="number" data-t="int" data-p="routes|${id}|target_intervals|${t}" value="${esc(r.target_intervals?.[t]??600)}">
+    ${TF.map(f=>fld(tb,f,false,null)).join("")}${pauseUI(["routes",id,"target_pause",String(t)])}
+    <div class="btns"><button class="sm bad" data-act="deltarget" data-id="${id}" data-t="${t}">شيل الجروب ده من المصدر</button></div></div></details>`}).join("");
+  const avail=GROUPS.filter(g=>!(r.targets||[]).map(String).includes(String(g.id))&&String(g.id)!==String(id));
+  return `<details><summary><span>${esc(r.source_name||gname(id))}</span><span>${r.enabled===false?'<span class="badge off">مقفول</span>':pz?'<span class="badge pz">موقوف</span>':""}</span></summary><div class="in">
+  ${pauseUI(["routes",id,"pause"])}${sections(base,RF,false,null)}
+  <h4>الجروبات الهدف</h4>${tg||"<div class='note'>مفيش</div>"}
+  <div class="row2"><select id="addt-${id}">${avail.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select><button class="sm" data-act="addtarget" data-id="${id}">+ ضيف هدف</button></div>
+  <div class="btns" style="margin-top:16px"><button class="sm bad" data-act="delroute" data-id="${id}">مسح الجروب المصدر ده</button></div></div></details>`;
+}
+function renderGroups(){
+  if(!S.cfg){$("p-groups").innerHTML='<div class="empty">اتصل بالـ GitHub الأول (تبويب الاتصال).</div>';return}
+  const routes=S.cfg.routes||{};const free=GROUPS.filter(g=>!(g.id in routes));
+  $("p-groups").innerHTML=`<details><summary><span>+ إضافة جروب مصدر</span></summary><div class="in"><label class="f">الجروب المصدر (من جروباتك على تليجرام، بيتحدّث مع كل تشغيل)</label><select id="newsrc">${free.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
+  <label class="f">أول جروب هدف</label><select id="newtgt">${GROUPS.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select><div class="btns"><button class="sm gold" data-act="addroute">إضافة</button></div></div></details>`+
+  Object.entries(routes).map(([id,r])=>routeCard(id,r)).join("");
+}
+function renderSettings(){
+  if(!S.cfg){$("p-settings").innerHTML='<div class="empty">اتصل بالـ GitHub الأول (تبويب الاتصال).</div>';return}
+  $("p-settings").innerHTML=sections(["config"],SF,true,null);
+}
+function renderConn(){
+  $("p-conn").innerHTML=`<details open><summary>الاتصال بالسيرفر</summary><div class="in"><label class="f">اسم الريبو الخاص (owner/name)</label><input id="crepo" value="${esc(S.repo)}" dir="ltr">
+  <label class="f">التوكن (محفوظ في المتصفح ده بس)</label><input id="ctok" type="password" dir="ltr" placeholder="${S.token?"محفوظ":"الصق التوكن"}">
+  <div class="tg"><span>افتكره على الجهاز ده</span><input type="checkbox" id="cmem" ${localStorage.ts_token?"checked":""}></div>
+  <div class="btns"><button class="sm gold" data-act="connect">اتصال</button><button class="sm bad" data-act="forget">مسح التوكن</button></div></div></details>
+  <details open><summary>تشغيل</summary><div class="in"><div class="btns"><button class="sm" data-act="run" data-m="commands">نفّذ الأوامر والتعديلات دلوقتي (سريع)</button><button class="sm" data-act="run" data-m="full">تشغيل كامل دلوقتي</button></div>
+  <div class="note">التعديلات بتتطبق في أول تشغيل بعد الحفظ. "التنفيذ السريع" بيطبق الإعدادات وأوامر الإلغاء من غير ما يعالج بوستات جديدة، وبياخد دقيقتين تقريبًا.</div>
+  <h4>طوارئ</h4><div class="btns"><button class="sm bad" data-act="estop">امسح كل البوستات المجدولة في تليجرام</button></div></div></details>`;
+}
+
+/* ---------------- events ---------------- */
+function dirty(v=true){S.dirty=v;$("bar").classList.toggle("on",v)}
+document.addEventListener("input",e=>{
+  const el=e.target,p=el.dataset.p;if(!p||!el.dataset.t||!S.cfg)return;const t=el.dataset.t,path=p.split("|");
+  if(t==="bool")sp(S.cfg,path,el.checked);else if(t==="sbool")sp(S.cfg,path,el.checked?"true":"false");
+  else if(t==="tact")sp(S.cfg,path,el.checked);
+  else if(t==="int")sp(S.cfg,path,el.value===""?"":Number(el.value));else if(t==="sint")sp(S.cfg,path,el.value);else sp(S.cfg,path,el.value);
+  if(el.dataset.act==="pzc"){}dirty();
+});
+document.addEventListener("change",e=>{const el=e.target;if(el.dataset.act==="pzc"){const path=el.dataset.p.split("|");const cur=gp(S.cfg,path)||{};cur[el.dataset.w]=el.value?el.value+":00":"";sp(S.cfg,path,cur);dirty();}});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;const a=b.dataset.act;
+  try{
+  if(a==="pz"){const path=b.dataset.p.split("|");const h=b.dataset.h;
+    if(h==="clear")sp(S.cfg,path,{});else sp(S.cfg,path,{from:cairo(),until:h==="tom"?tomorrow9():plusH(Number(h))});dirty();rerender();}
+  else if(a==="addtier"){const path=b.dataset.p.split("|");const v=gp(S.cfg,path);sp(S.cfg,path,[...(Array.isArray(v)?v:[]),{upto:"",add:""}]);dirty();rerender()}
+  else if(a==="deltier"){const path=b.dataset.p.split("|");const v=gp(S.cfg,path);v.splice(Number(b.dataset.i),1);dirty();rerender()}
+  else if(a==="addroute"){const id=$("newsrc").value,t=Number($("newtgt").value);if(!id)return;S.cfg.routes[id]={enabled:true,source_name:gname(id),targets:[t],target_names:{[t]:gname(t)}};dirty();rerender();say("اتضاف. حدّد إعداداته وبعدين احفظ.","ok")}
+  else if(a==="delroute"){if(confirm("تمسح الجروب المصدر ده نهائي؟")){delete S.cfg.routes[b.dataset.id];dirty();rerender()}}
+  else if(a==="addtarget"){const r=S.cfg.routes[b.dataset.id],t=Number($("addt-"+b.dataset.id).value);if(!t)return;r.targets=[...(r.targets||[]),t];r.target_names={...(r.target_names||{}),[t]:gname(t)};dirty();rerender()}
+  else if(a==="deltarget"){if(confirm("تشيل الجروب ده من المصدر؟")){const r=S.cfg.routes[b.dataset.id];r.targets=r.targets.filter(x=>String(x)!==b.dataset.t);dirty();rerender()}}
+  else if(a==="connect"){const repo=$("crepo").value.trim(),tok=$("ctok").value.trim()||S.token;S.repo=repo;S.token=tok;localStorage.ts_repo=repo;
+    delete localStorage.ts_token;delete sessionStorage.ts_token;(($("cmem").checked)?localStorage:sessionStorage).ts_token=tok;await loadCfg();say("اتصلت.","ok");rerender()}
+  else if(a==="forget"){delete localStorage.ts_token;delete sessionStorage.ts_token;S.token="";S.cfg=null;rerender();say("اتمسح التوكن من المتصفح.","ok")}
+  else if(a==="run"){await gh("actions/workflows/wake.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main",inputs:{force:"1",mode:b.dataset.m}})});say("اتبعت أمر التشغيل. السجل بيتحدّث بعد ما يخلص.","ok")}
+  else if(a==="estop"){if(prompt("اكتب: امسح  عشان تتأكد")==="امسح"){await addCommand({type:"emergency_stop"});say("الأمر اتسجّل. اضغط تنفيذ سريع.","ok")}}
+  else if(a==="cancel"){if(confirm("تلغي البوست ده من الجدولة؟ (لو نزل خلاص مش هيتلغي)")){await addCommand({type:"cancel_post",src:Number(b.dataset.s),dst:Number(b.dataset.d),msg:Number(b.dataset.m)});say("الأمر اتسجّل. هيتنفذ في أول تشغيل (أو اضغط تنفيذ سريع من تبويب الاتصال).","ok")}}
+  }catch(err){say(err.message,"er")}
+});
+async function addCommand(c){
+  let f;try{f=await getFile("commands.json")}catch(e){if(e.status!==404)throw e;f={data:[],sha:undefined}}
+  f.data.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:cairo(),...c});
+  await putFile("commands.json",f.data,f.sha,"site command");
+}
+function check(){
+  const er=[];for(const [id,r] of Object.entries(S.cfg.routes||{})){
+    if(r.enabled!==false&&!(r.targets||[]).length)er.push((r.source_name||id)+": مفيش جروب هدف");
+    for(const [k,p] of Object.entries({pause:r.pause,...Object.fromEntries(Object.entries(r.target_pause||{}).map(([a,b])=>["هدف "+a,b]))}))if(p&&(p.from||p.until)&&!p.until)er.push((r.source_name||id)+": الإيقاف من غير ميعاد نهاية");
+    for(const [t,c] of Object.entries(r.target_cfg||{}))for(const x of (c.tiers||[]))if(x.upto===""||x.add==="")er.push("شريحة فاضية في "+(r.source_name||id));
+    for(const x of (r.price_tiers||[]))if(x.upto===""||x.add==="")er.push("شريحة فاضية في "+(r.source_name||id));}
+  return er;
+}
+$("save").onclick=async()=>{
+  const er=check();if(er.length){say(er[0],"er");return}
+  try{await putFile("server_config.json",S.cfg,S.cfgSha,"site edit");await loadCfg();dirty(false);rerender();say("اتحفظ. هيتطبق في التشغيل الجاي. لو عايزه دلوقتي: تبويب الاتصال > تنفيذ سريع.","ok")}
+  catch(err){say(err.status===409||err.status===422?"الملف اتغير من مكان تاني. حدّث الصفحة وعدّل تاني.":err.message,"er")}
+};
+$("discard").onclick=async()=>{await loadCfg();dirty(false);rerender()};
+async function loadCfg(){const f=await getFile("server_config.json");S.cfg=f.data;S.cfgSha=f.sha;S.cfg.routes=S.cfg.routes||{};S.cfg.config=S.cfg.config||{}}
+function rerender(){renderGroups();renderSettings();renderConn();render()}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t))};
+
+/* ---------------- log view ---------------- */
 function render(){
   const f=e=>(!$("src").value||e.src===$("src").value)&&(!$("dst").value||e.dst===$("dst").value)&&(!$("st").value||e.status===$("st").value);
   const rows=ev.filter(f).slice().reverse();
   const n=k=>rows.filter(e=>e.status===k).length;
-  $("sum").innerHTML=`<div class="chip posted"><b>${n("posted")}</b><span>اتجدول</span></div><div class="chip skipped"><b>${n("skipped")}</b><span>اتخطى</span></div><div class="chip failed"><b>${n("failed")}</b><span>فشل</span></div>`;
+  $("sum").innerHTML=`<div class="chip posted"><b>${n("posted")}</b><span>اتجدول</span></div><div class="chip skipped"><b>${n("skipped")}</b><span>اتخطى</span></div><div class="chip failed"><b>${n("failed")+n("cancelled")}</b><span>فشل / اتلغى</span></div>`;
   let day="",html="";
   for(const e of rows){
     const d=(e.t||"").slice(0,10);
     if(d!==day){day=d;html+=`<div class="day" dir="ltr" style="text-align:start">${esc(d)}</div>`}
+    const can=e.status==="posted"&&e.m!=null&&e.s!=null&&e.d!=null&&e.at&&new Date(e.at.length>19?e.at:e.at+"+02:00")>new Date();
     html+=`<div class="card ${esc(e.status)}"><div class="top"><span class="pill">${L[e.status]||esc(e.status)}</span><span class="time">${esc((e.t||"").slice(11,16))}</span></div>
     <div class="route">${esc(e.src)}<i>←</i>${e.dst?esc(e.dst):"<em>بدون جروب</em>"}</div>
     ${(e.code||e.price!=null)?`<div class="meta">${e.code?`<span class="code">${esc(e.code)}</span>`:""}${e.price!=null?`<span class="price">${esc(e.price)} ج</span>`:""}</div>`:""}
     ${e.at?`<div class="note">موعد الجدولة: <span dir="ltr">${esc(e.at.replace("T"," ").slice(0,16))}</span></div>`:""}
-    ${e.reason?`<div class="note">${esc(e.reason)}</div>`:""}${/^https:\/\/t\.me\//.test(e.link)?`<a href="${esc(e.link)}" rel="noopener">فتح البوست</a>`:""}</div>`;
+    ${e.reason?`<div class="note">${esc(e.reason)}</div>`:""}${/^https:\/\/t\.me\//.test(e.link)?`<a href="${esc(e.link)}" rel="noopener">فتح البوست</a>`:""}
+    ${can?`<div class="cancel"><button class="sm bad" data-act="cancel" data-s="${e.s}" data-d="${e.d}" data-m="${e.m}">إلغاء البوست</button></div>`:""}</div>`;
   }
   $("list").innerHTML=html||'<div class="empty">مفيش حاجة هنا.</div>';
 }
@@ -92,8 +283,10 @@ $("go").onclick=async()=>{
   try{
     const idx=await (await fetch("data/index.json?"+Date.now())).json();
     const ms=idx.months.slice().reverse();if(!ms.length){$("err").textContent="لسه مفيش بيانات.";return}
+    try{GROUPS=await dec(await (await fetch("data/groups.enc?"+Date.now())).json(),PW)}catch(e){GROUPS=[]}
     fill($("month"),ms,"");$("month").value=ms[0];await loadMonth(ms[0]);
     $("login").hidden=true;$("app").hidden=false;
+    if(S.repo&&S.token)loadCfg().then(rerender).catch(e=>say(e.message,"er"));else rerender();
   }catch(e){$("err").textContent="الباسورد غلط أو الملف مش متاح."}
 };
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
