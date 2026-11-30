@@ -79,8 +79,9 @@ textarea{width:100%;font:inherit;font-size:15px;color:var(--tx);background:#0f0f
 </style></head><body>
 <header><div class="brand">Trend Store</div><div class="sub">لوحة التحكم</div><div class="line"></div></header>
 <div class="login" id="login"><p>اكتب الباسورد عشان تفتح اللوحة</p>
-<input id="pw" type="password" autocomplete="current-password" placeholder="الباسورد"><button id="go">فتح</button><p class="err" id="err"></p></div>
+<input id="pw" type="password" autocomplete="current-password" placeholder="الباسورد"><div class="tg"><span>افتكرني على الجهاز ده (مش هيطلب الباسورد تاني)</span><input type="checkbox" id="rem"></div><button id="go">فتح</button><p class="err" id="err"></p></div>
 <div id="app" hidden>
+<div class="btns" style="justify-content:center;margin:6px 0"><button class="sm" id="refresh">تحديث</button><span id="upd" class="note" style="align-self:center"></span><button class="sm bad" id="logout">تسجيل خروج</button></div>
 <nav id="nav"><button data-t="log" class="on">السجل</button><button data-t="groups">الجروبات</button><button data-t="settings">الإعدادات</button><button data-t="conn">الاتصال</button></nav>
 <main>
 <div id="msgs"></div>
@@ -226,7 +227,7 @@ function renderSettings(){
 function renderConn(){
   $("p-conn").innerHTML=`<details open><summary>الاتصال بالسيرفر</summary><div class="in"><label class="f">اسم الريبو الخاص (owner/name)</label><input id="crepo" value="${esc(S.repo||"Ahmed-AlSayed-AbdElfadel/trendstore-server")}" dir="ltr">
   <label class="f">التوكن (محفوظ في المتصفح ده بس)</label><input id="ctok" type="password" dir="ltr" placeholder="${S.token?"محفوظ":"الصق التوكن"}">
-  <div class="tg"><span>افتكره على الجهاز ده</span><input type="checkbox" id="cmem" ${localStorage.ts_token?"checked":""}></div>
+  <div class="tg"><span>افتكره على الجهاز ده</span><input type="checkbox" id="cmem" ${localStorage.ts_token||!S.token?"checked":""}></div>
   <div class="btns"><button class="sm gold" data-act="connect">اتصال</button><button class="sm bad" data-act="forget">مسح التوكن</button></div></div></details>
   <details open><summary>تشغيل</summary><div class="in"><div class="btns"><button class="sm" data-act="run" data-m="commands">نفّذ الأوامر والتعديلات دلوقتي (سريع)</button><button class="sm" data-act="run" data-m="full">تشغيل كامل دلوقتي</button></div>
   <div class="note">التعديلات بتتطبق في أول تشغيل بعد الحفظ. "التنفيذ السريع" بيطبق الإعدادات وأوامر الإلغاء من غير ما يعالج بوستات جديدة، وبياخد دقيقتين تقريبًا.</div>
@@ -293,7 +294,8 @@ function restoreUI(o){const set=new Set(o.open);document.querySelectorAll("detai
   window.scrollTo(0,o.y);
   if(o.f){const el=[...document.querySelectorAll("[data-p]")].find(x=>x.dataset.p===o.f&&x.tagName!=="BUTTON");if(el){el.focus({preventScroll:true});try{if(o.s!=null)el.setSelectionRange(o.s,o.s)}catch(e){}}}}
 function rerender(){const o=snapUI();renderGroups();renderSettings();renderConn();render();restoreUI(o)}
-$("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t))};
+$("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));localStorage.ts_tab=b.dataset.t};
+function restoreTab(){const t=localStorage.ts_tab;const b=t&&document.querySelector(`nav button[data-t="${t}"]`);if(b&&!b.classList.contains("on"))b.click()}
 
 /* ---------------- log view ---------------- */
 function render(){
@@ -321,18 +323,41 @@ async function loadMonth(m){
   fill($("src"),[...new Set(ev.map(e=>e.src))],'<option value="">كل المصادر</option>');
   fill($("dst"),[...new Set(ev.map(e=>e.dst).filter(Boolean))],'<option value="">كل الجروبات الهدف</option>');render();
 }
-$("go").onclick=async()=>{
+async function doLogin(auto){
   PW=$("pw").value;$("err").textContent="";
   try{
     const idx=await (await fetch("data/index.json?"+Date.now())).json();
     const ms=idx.months.slice().reverse();if(!ms.length){$("err").textContent="لسه مفيش بيانات.";return}
     try{GROUPS=await dec(await (await fetch("data/groups.enc?"+Date.now())).json(),PW)}catch(e){GROUPS=[]}
     fill($("month"),ms,"");$("month").value=ms[0];await loadMonth(ms[0]);
-    $("login").hidden=true;$("app").hidden=false;
+    $("login").hidden=true;$("app").hidden=false;if($("rem").checked)localStorage.ts_pw=PW;restoreTab();
     rerender();if(S.repo&&S.token)tryCfg();
-  }catch(e){$("err").textContent="الباسورد غلط أو الملف مش متاح."}
-};
+  }catch(e){if(auto)delete localStorage.ts_pw;$("err").textContent=auto?"الباسورد المحفوظ مش شغال أو النت فاصل. اكتبه تاني.":"الباسورد غلط أو الملف مش متاح."}
+}
+$("go").onclick=()=>doLogin(false);
+$("refresh").onclick=async()=>{
+  if(S.dirty&&!confirm("فيه تعديلات لسه متحفظتش. التحديث هيمسحها. تكمل؟"))return;
+  const b=$("refresh");b.disabled=true;
+  try{await loadMonth($("month").value);if(S.repo&&S.token){await loadCfg();dirty(false);rerender()}lastUp=Date.now();showUp();say("اتحدّث.","ok")}
+  catch(e){say("التحديث فشل (النت؟). جرّب تاني. "+(e.net?"":""),"er")}
+  b.disabled=false};
+let lastUp=Date.now(),tick=0;
+function showUp(){const d=new Date(lastUp);$("upd").textContent="آخر تحديث: "+d.toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo"})}
+async function autoRefresh(){
+  if(document.hidden||$("app").hidden)return;tick++;
+  try{
+    await loadMonth($("month").value);lastUp=Date.now();showUp();
+    if(tick%4===0&&S.repo&&S.token&&!S.dirty&&!document.activeElement?.closest?.("#p-groups,#p-settings")){
+      const j=await gh(`contents/server_config.json?ref=main&t=${Date.now()}`);
+      if(j.sha!==S.cfgSha&&!S.dirty){await loadCfg();rerender()}}
+  }catch(e){}
+}
+setInterval(autoRefresh,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastUp>30000)autoRefresh()});
+$("logout").onclick=()=>{if(!confirm("تسجّل خروج وتمسح الباسورد والتوكن من الجهاز ده؟"))return;
+  ["ts_pw","ts_token","ts_repo","ts_tab"].forEach(k=>{localStorage.removeItem(k);sessionStorage.removeItem(k)});location.reload()};
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 $("month").onchange=()=>loadMonth($("month").value);
 ["src","dst","st"].forEach(i=>$(i).onchange=render);
+if(localStorage.ts_pw){$("pw").value=localStorage.ts_pw;$("rem").checked=true;doLogin(true)}
 </script></body></html>
