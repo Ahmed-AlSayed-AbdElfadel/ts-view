@@ -147,7 +147,7 @@ const SF=[
 ["موعد النشر",[["post_window_enabled","نافذة نشر محددة","bool"],["post_window_start","من الساعة","int"],["post_window_end","لحد الساعة","int"],["post_pause","راحة بين بوست والتاني أثناء المعالجة (ثواني)","int"],["delay_between_targets","فاصل بين الجروبات (ثواني)","int"],["dispatch_immediately","جدول فورًا","bool"]]],
 ["الزيادة على السعر",[["markup_enabled","مفعّلة","bool"],["markup_percent","نسبة %","int"],["markup_fixed","مبلغ ثابت","int"],["markup_round_step","تقريب","int"]]],
 ["الذكاء الاصطناعي",[["text_model_name","موديل النص","text"],["vision_model_name","موديل الصور","text"],["system_prompt","البرومبت الرئيسي","area"]]],
-["أخرى",[["daily_report","تقرير يومي","bool"],["dedupe_enabled","منع التكرار","bool"],["send_by_reference","إرسال الصور بالإحالة","bool"],["cover_enabled","تغطية رقم المورد","bool"],["cover_number","الرقم اللي يتحط على الصور","text"]]]];
+["أخرى",[["daily_report","تقرير يومي","bool"],["log_group","اسم جروب اللوج في تليجرام (فاضي = مقفول)","text"],["dedupe_enabled","منع التكرار","bool"],["send_by_reference","إرسال الصور بالإحالة","bool"],["cover_enabled","تغطية رقم المورد","bool"],["cover_number","الرقم اللي يتحط على الصور","text"]]]];
 
 const gp=(o,p)=>p.reduce((a,k)=>a==null?a:a[k],o);
 function sp(o,p,v){let a=o;for(let i=0;i<p.length-1;i++){if(a[p[i]]==null||typeof a[p[i]]!=="object")a[p[i]]={};a=a[p[i]]}a[p[p.length-1]]=v}
@@ -179,7 +179,7 @@ function tiersUI(base,path,v){
    <div class="calc"><input type="number" inputmode="decimal" placeholder="جرّب سعر مورد" data-calc="${esc(path)}"><span class="cres"></span></div>`;
 }
 const DEF={enabled:true,strip_contacts:true,is_vision_enabled:true,pull_videos:true,max_media:10,phone_mode:"cover",media_wait:600,media_gap:120,round_step:5,desc_words:3,max_price:0};
-const SDEF={post_pause:"2",run_hours:"11,17,22",max_run_minutes:"28",catch_up_enabled:"true",catch_up_max_age_hours:"48",post_window_enabled:"true",post_window_start:"12",post_window_end:"24",delay_between_targets:"2",dispatch_immediately:"true",markup_enabled:"false",daily_report:"true",dedupe_enabled:"false",send_by_reference:"true",cover_enabled:"true"};
+const SDEF={log_group:"Trend Log",post_pause:"2",run_hours:"11,17,22",max_run_minutes:"28",catch_up_enabled:"true",catch_up_max_age_hours:"48",post_window_enabled:"true",post_window_start:"12",post_window_end:"24",delay_between_targets:"2",dispatch_immediately:"true",markup_enabled:"false",daily_report:"true",dedupe_enabled:"false",send_by_reference:"true",cover_enabled:"true"};
 const HINTS={reschedule_now:'لو متعلّمة: بوستات الجروب ده بتتجدول من دلوقتي ومش بتستنى البوستات اللي مجدولة قبل كده في تليجرام. سيبها فاضية في الوضع العادي.',auto_post_interval:'الخانة دي قديمة ومش بتأثر على حاجة دلوقتي. سيبها 0. الفاصل الحقيقي بين البوستات بتحدده في كارت كل جروب هدف: "الفاصل بين البوستات (ثواني)".'};
 function fld(base,f,isCfg,defs){
   const [k,lab,t,opt]=f,path=[...base,k].join("|");let v=gp(S.cfg,[...base,k]);
